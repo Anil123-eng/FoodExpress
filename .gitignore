@@ -40,3 +40,11 @@ Backend/media/menu/test_image*.jpeg
 
 # Duplicate menu image folder
 FoodItems/
+
+# FoodExpress local database exports and backups
+Backend/foodexpress_data.json
+Backend/foodexpress_data.json.original
+Backend/config/settings.py.mysql-backup
+
+# Keep the example environment file tracked
+!.env.example
