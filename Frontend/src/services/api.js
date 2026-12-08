@@ -112,6 +112,24 @@ export async function deleteCartItem(cartItemId) {
 }
 
 
+export async function updateCartItem(cartItemId, quantity) {
+  const accessToken = localStorage.getItem('accessToken')
+
+  const response = await fetch(`${API_URL}/cart/${cartItemId}/`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      quantity: quantity,
+    }),
+  })
+
+  return response.json()
+}
+
+
 export async function refreshAccessToken() {
   const refreshToken = localStorage.getItem('refreshToken')
     if (!refreshToken) {
@@ -128,7 +146,19 @@ export async function refreshAccessToken() {
     }),
   })
 
-  return response.json()
+  const data = await response.json()
+
+  if (data.access) {
+    localStorage.setItem('accessToken', data.access)
+  }
+
+  // Refresh tokens rotate and are blacklisted after use, so the new
+  // refresh token must be stored to keep the session alive.
+  if (data.refresh) {
+    localStorage.setItem('refreshToken', data.refresh)
+  }
+
+  return data
 }
 
 
@@ -175,14 +205,18 @@ export async function getCurrentUser() {
 }
 
 
-export async function deleteAccount() {
+export async function deleteAccount(currentPassword) {
   const accessToken = localStorage.getItem('accessToken')
 
   const response = await fetch(`${API_URL}/delete-account/`, {
     method: 'DELETE',
     headers: {
+      'Content-Type': 'application/json',
       Authorization: `Bearer ${accessToken}`,
     },
+    body: JSON.stringify({
+      current_password: currentPassword,
+    }),
   })
 
   return response.json()

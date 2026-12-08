@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
-import { getCartItems, refreshAccessToken } from './services/api'
+import { getCartItems } from './services/api'
 
 import Header from './components/Header'
 import MobileNav from './components/MobileNav'
@@ -16,102 +16,89 @@ import Account from './pages/AccountPage'
 import OrderHistory from './pages/OrderHistoryPage'
 
 
-
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(
     !!localStorage.getItem('accessToken')
   )
-    useEffect(() => {
-    const refreshToken = localStorage.getItem('refreshToken')
+  const [cartCount, setCartCount] = useState(0)
 
-    if (!refreshToken) {
+  const refreshCartCount = useCallback(() => {
+    if (!localStorage.getItem('accessToken')) {
+      setCartCount(0)
       return
     }
 
-    refreshAccessToken().then(data => {
-      if (data.access) {
-        localStorage.setItem('accessToken', data.access)
+    getCartItems().then(data => {
+      if (Array.isArray(data)) {
+        const totalQuantity = data.reduce(
+          (total, item) => total + item.quantity,
+          0
+        )
+
+        setCartCount(totalQuantity)
+      } else {
+        setCartCount(0)
       }
     })
   }, [])
-  const [cartCount, setCartCount] = useState(0)
+
   useEffect(() => {
-  if (!localStorage.getItem('accessToken')) {
-    return
+    if (
+      !localStorage.getItem('accessToken') &&
+      !localStorage.getItem('refreshToken')
+    ) {
+      return
+    }
+
+    getCartItems().then(data => {
+      if (Array.isArray(data)) {
+        const totalQuantity = data.reduce(
+          (total, item) => total + item.quantity,
+          0
+        )
+
+        setCartCount(totalQuantity)
+      }
+    })
+  }, [])
+
+  const handleLogin = () => {
+    setIsLoggedIn(true)
+    refreshCartCount()
   }
 
-  getCartItems().then(data => {
-    if (Array.isArray(data)) {
-      const totalQuantity = data.reduce(
-        (total, item) => total + item.quantity,
-        0
-      )
+  const handleLogout = () => {
+    setIsLoggedIn(false)
+    setCartCount(0)
+  }
 
-      setCartCount(totalQuantity)
-    }
-  })
-}, [])
   return (
     <BrowserRouter>
       <Header
-          cartCount={cartCount}
-          isLoggedIn={isLoggedIn}
-          onLogin={() => setIsLoggedIn(true)}
-          onLogout={() => setIsLoggedIn(false)}
-        />
-      
+        cartCount={cartCount}
+        isLoggedIn={isLoggedIn}
+      />
+
       <MobileNav cartCount={cartCount} />
-      
+
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login"
-        element={<Login onLogin={() => setIsLoggedIn(true)} />}
-          />
+        <Route path="/login" element={<Login onLogin={handleLogin} />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/account" element={
-           <Account onLogout={() => setCartCount(0)} />
-            }/>
+        <Route path="/account" element={<Account onLogout={handleLogout} />} />
         <Route path="/orders" element={<OrderHistory />} />
-        <Route path="/menu" element={<Menu onCartUpdated={() => {
-          getCartItems().then(data => {
-          if (Array.isArray(data)) {
-          const totalQuantity = data.reduce(
-          (total, item) => total + item.quantity,0 )
-
-          setCartCount(totalQuantity)
-          }
-         })
-         }} />} />
-        <Route path="/cart" element={<Cart onCartUpdated={() => {
-          getCartItems().then(data => {
-          if (Array.isArray(data)) {
-             const totalQuantity = data.reduce(
-              (total, item) => total + item.quantity, 0 )
-
-            setCartCount(totalQuantity)
-            }
-            })
-            }} />} />
         <Route
-  path="/checkout"
-  element={
-    <Checkout
-      onCartUpdated={() => {
-        getCartItems().then(data => {
-          if (Array.isArray(data)) {
-            const totalQuantity = data.reduce(
-              (total, item) => total + item.quantity,
-              0
-            )
-            setCartCount(totalQuantity)
-           } else {
-             setCartCount(0)
-           }
-         })
-       }}
-     />
-     }
-   />
+          path="/menu"
+          element={<Menu onCartUpdated={refreshCartCount} />}
+        />
+        <Route
+          path="/cart"
+          element={<Cart onCartUpdated={refreshCartCount} />}
+        />
+        <Route
+          path="/checkout"
+          element={<Checkout onCartUpdated={refreshCartCount} />}
+        />
       </Routes>
     </BrowserRouter>
   )

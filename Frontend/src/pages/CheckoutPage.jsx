@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getCartItems, placeOrder } from '../services/api'
 import './CheckoutPage.css'
 
-function Checkout() {
+function Checkout({ onCartUpdated }) {
   const [cartItems, setCartItems] = useState([])
   const [order, setOrder] = useState(null)
 
@@ -30,6 +30,7 @@ function Checkout() {
     if (data.id) {
       setOrder(data)
       setCartItems([])
+      onCartUpdated()
     }
   })
 }

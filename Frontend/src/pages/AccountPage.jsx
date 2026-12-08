@@ -16,10 +16,12 @@ function Account({ onLogout }) {
   const [user, setUser] = useState(null)
   const [isEditing, setIsEditing] = useState(false)
   const [isChangingPassword, setIsChangingPassword] = useState(false)
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false)
 
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [deletePassword, setDeletePassword] = useState('')
   const [email, setEmail] = useState('')
   const [notification, setNotification] = useState(null)
   const notificationRef = useRef(null)
@@ -120,26 +122,37 @@ function Account({ onLogout }) {
   }
 
   const handleDeleteAccount = () => {
-    const confirmed = window.confirm(
-      'Are you sure you want to permanently delete your account?'
-    )
-
-    if (!confirmed) {
+    if (!deletePassword) {
+      showNotification(
+        'Please enter your password to delete your account.',
+        'error'
+      )
       return
     }
 
-    deleteAccount().then(data => {
+    deleteAccount(deletePassword).then(data => {
       console.log(
         'Delete account response:',
         JSON.stringify(data)
       )
 
-      localStorage.removeItem('accessToken')
-      localStorage.removeItem('refreshToken')
-      localStorage.removeItem('username')
+      if (data.message === 'Account deleted successfully.') {
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('refreshToken')
+        localStorage.removeItem('username')
 
-      onLogout()
-      navigate('/login')
+        setDeletePassword('')
+        setIsDeletingAccount(false)
+        onLogout()
+        navigate('/login')
+      } else {
+        showNotification(
+          data.message ||
+            data.detail ||
+            'Failed to delete account. Please check your password.',
+          'error'
+        )
+      }
     })
   }
 
@@ -185,7 +198,37 @@ function Account({ onLogout }) {
 
       {user && (
         <>
-          {!isEditing && !isChangingPassword ? (
+          {isDeletingAccount ? (
+            <div className="edit-profile-form">
+              <h3>Delete Account</h3>
+              <p>This action is permanent and cannot be undone.</p>
+
+              <label>Current Password</label>
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={event => setDeletePassword(event.target.value)}
+              />
+
+              <div className="account-actions">
+                <button
+                  className="delete-account-button"
+                  onClick={handleDeleteAccount}
+                >
+                  Confirm Delete
+                </button>
+
+                <button
+                  onClick={() => {
+                    setDeletePassword('')
+                    setIsDeletingAccount(false)
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : !isEditing && !isChangingPassword ? (
             <>
               <p>Username: {user.username}</p>
               <p>Email: {user.email}</p>
@@ -211,7 +254,7 @@ function Account({ onLogout }) {
 
                 <button
                   className="delete-account-button"
-                  onClick={handleDeleteAccount}
+                  onClick={() => setIsDeletingAccount(true)}
                 >
                   Delete Account
                 </button>

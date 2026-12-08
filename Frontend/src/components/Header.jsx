@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import './Header.css'
 
-function Header({ cartCount, isLoggedIn, onLogin, onLogout }) {
+function Header({ cartCount, isLoggedIn }) {
   return (
     <header className="header">
       <div className="header-container">

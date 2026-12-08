@@ -5,8 +5,7 @@ import './Menu.css'
 import {
   getMenuItems,
   addToCart,
-  getValidAccessToken,
-  placeOrder
+  getValidAccessToken
 } from '../services/api'
 
 function Menu({ onCartUpdated }) {
@@ -23,7 +22,7 @@ function Menu({ onCartUpdated }) {
 
   useEffect(() => {
     getMenuItems().then(data => {
-      setMenuItems(data)
+      setMenuItems(Array.isArray(data) ? data : [])
     })
   }, [])
 
@@ -61,10 +60,6 @@ const orderedItems = selectedItemIndex > 0
       ...filteredItems.slice(selectedItemIndex + 1)
     ]
   : filteredItems
-
-  const selectedItem = menuItems.find(
-  item => String(item.id) === selectedItemId
-  )
 
   return (
     <section className="menu">

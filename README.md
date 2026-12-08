@@ -86,6 +86,9 @@ FoodExpress/
 │   ├── package.json
 │   └── vite.config.js
 │
+├── docs/
+│   └── screenshots/
+│
 ├── .gitignore
 └── README.md
 ```
@@ -217,23 +220,84 @@ http://localhost:5173/
 
 ---
 
+## 🧪 Testing
+
+The backend includes an automated API test suite covering authentication,
+restaurants, menu management, cart, and orders.
+
+Run the tests against an in-memory SQLite database (no MySQL privileges
+required):
+
+```bash
+cd Backend
+python manage.py test --settings=config.settings_test
+```
+
+To run the tests against your configured MySQL database instead (your MySQL
+user must be allowed to create the test database):
+
+```bash
+cd Backend
+python manage.py test
+```
+
+---
+
 ## 🔗 API
 
 The backend provides REST API endpoints for:
 
-- Authentication
-- Menu items
-- Cart management
-- Order management
-- User management
+| Endpoint | Method(s) | Description |
+|---|---|---|
+| `/api/register/` | POST | Register a new user |
+| `/api/login/` | POST | Obtain JWT access and refresh tokens |
+| `/api/token/refresh/` | POST | Refresh an access token |
+| `/api/me/` | GET | View the current user |
+| `/api/update-profile/` | PUT | Update the current user's email |
+| `/api/change-password/` | PUT | Change the current user's password |
+| `/api/delete-account/` | DELETE | Delete the current user's account |
+| `/api/restaurants/` | GET, POST | List or create restaurants |
+| `/api/restaurants/<id>/` | GET, PUT, PATCH, DELETE | Restaurant details |
+| `/api/menu-items/` | GET, POST | List or create menu items |
+| `/api/menu-items/<id>/` | GET, PUT, PATCH, DELETE | Menu item details |
+| `/api/cart/` | GET, POST | View or add to the current user's cart |
+| `/api/cart/<id>/` | GET, PATCH, DELETE | Update quantity or remove a cart item |
+| `/api/checkout/` | POST | Create an order from the cart |
+| `/api/orders/` | GET | View the current user's order history |
+| `/api/orders/<id>/` | GET, PUT, PATCH, DELETE | Order details and status |
 
-The API is built using Django REST Framework and uses JWT authentication for protected endpoints.
+The API is built using Django REST Framework and uses JWT authentication for
+protected endpoints.
 
 ---
 
 ## 📸 Screenshots
 
-Screenshots of the application will be added here.
+### Home
+![FoodExpress home page](docs/screenshots/home.png)
+
+### Menu
+![Menu with search, filters, and food cards](docs/screenshots/menu.png)
+
+### Cart
+![Cart with quantity controls, subtotals, and total](docs/screenshots/cart.png)
+
+### Checkout
+![Checkout page with order summary](docs/screenshots/checkout.png)
+
+### Order History
+![Order history with item details](docs/screenshots/orders.png)
+
+### Account
+![Account management page](docs/screenshots/account.png)
+
+### Login and Register
+![Login page](docs/screenshots/login.png)
+
+![Register page](docs/screenshots/register.png)
+
+### Mobile Layout
+<img src="docs/screenshots/menu-mobile.png" alt="FoodExpress mobile menu" width="320" />
 
 ---
 
@@ -241,8 +305,6 @@ Screenshots of the application will be added here.
 
 - Payment integration
 - Restaurant owner dashboard
-- Menu management
-- Automated testing
 - Cloud deployment
 
 ---
